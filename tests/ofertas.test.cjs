@@ -15,7 +15,10 @@ for (const [slug, price, checkout, ribbon] of offers) {
   assert.doesNotMatch(html, /5 de novembro|às 20h|Dia 5|data-countdown|countdown\.js/);
   assert.equal(sections.length, 11, slug);
   assert.match(html, /<section class="v3-section current-lot"[^>]*>/, slug);
-  assert.match(html, /<script src="\/js\/lote-atual\.js\?v=bonus-novembro-2026" defer><\/script>/, slug);
+  const lotScript = slug === 'oferta-geral' ? 'countdown-2026-11-30' : 'bonus-novembro-2026';
+  assert.match(html, new RegExp(`<script src="\\/js\\/lote-atual\\.js\\?v=${lotScript}" defer><\\/script>`), slug);
+  if (slug === 'oferta-geral') assert.match(html, /data-offer-deadline="2026-11-30T23:59:00-03:00"/);
+  else assert.doesNotMatch(html, /data-offer-deadline=/);
   assert.doesNotMatch(html, /id="desafio-primeiro-freela"|id="conteudo-live"|\/js\/prazo-oferta\.js/);
   const bonusKeys = slug === 'oferta-geral'
     ? ['freela', 'orion', 'acompanhamento', 'entrevistas', 'sites']
