@@ -18,7 +18,8 @@ function load(slug, instant) {
   const timer = { attributes: {}, setAttribute(key, value) { this.attributes[key] = value; } };
   const fields = ['days', 'hours', 'minutes', 'seconds'].map(() => ({ textContent: '' }));
   const selectors = Object.fromEntries(['days', 'hours', 'minutes', 'seconds'].map((unit, index) => [`[data-offer-${unit}]`, fields[index]]));
-  const block = { hidden: true, querySelector: selector => ({ progress, '.offer-lot-status': status, '[role="timer"]': timer, ...selectors })[selector] };
+  const offerDeadline = html.match(/data-offer-deadline="([^"]*)"/)?.[1] || '';
+  const block = { hidden: true, dataset: { offerDeadline }, querySelector: selector => ({ progress, '.offer-lot-status': status, '[role="timer"]': timer, ...selectors })[selector] };
   const events = {};
   let now = Date.parse(instant);
   let tick;
@@ -64,18 +65,20 @@ for (const slug of ['alunos-bf', 'alunos-dq', 'alunos-geral', 'oferta-geral']) {
     assert.equal(page.timer.hidden, false);
     assert.equal(page.progress.hidden, false);
     assert.equal(page.progress.value, 50);
+    const capped = slug === 'oferta-geral' && index === 4;
+    const timerDigits = capped ? ['03', '23', '59', '00'] : digits;
     assert.deepEqual(page.visible(), onPage(expected));
-    assert.deepEqual(page.digits(), digits);
+    assert.deepEqual(page.digits(), timerDigits);
     assert.equal(page.period.textContent, `Bônus válidos até ${deadline}, às 23h59.`);
     assert.equal(page.status.textContent, 'Lote com vagas limitadas!');
     assert.equal(page.timer.attributes['aria-label'], 'Tempo até o encerramento do lote');
     assert.deepEqual(page.bonuses.filter(bonus => !bonus.hidden).map(bonus => bonus.label.textContent), onPage(expected).map((_, i) => `Bônus ${i + 1}`));
     const freshPage = load(slug, start);
     assert.deepEqual(freshPage.visible(), onPage(expected), 'acesso direto durante cada lote');
-    assert.deepEqual(freshPage.digits(), digits);
+    assert.deepEqual(freshPage.digits(), timerDigits);
     page.at(lastSecond);
     assert.deepEqual(page.visible(), onPage(expected), 'bônus ativos durante todo o último minuto');
-    assert.deepEqual(page.digits(), ['00', '00', '00', '01']);
+    assert.deepEqual(page.digits(), capped ? ['00', '00', '00', '00'] : ['00', '00', '00', '01']);
     page.at(Date.parse(lastSecond) + 999);
     assert.deepEqual(page.visible(), onPage(expected), 'não vira antes da meia-noite');
   });
@@ -95,7 +98,22 @@ for (const slug of ['alunos-bf', 'alunos-dq', 'alunos-geral', 'oferta-geral']) {
   assert.deepEqual(page.digits(), ['00', '00', '00', '01']);
   page.at('2026-11-27T00:00:00-03:00');
   assert.deepEqual(page.visible(), onPage(['sites', 'freela', 'orion', 'entrevistas', 'claude-mes']));
-  assert.deepEqual(page.digits(), ['06', '00', '00', '00']);
+  assert.deepEqual(page.digits(), slug === 'oferta-geral' ? ['03', '23', '59', '00'] : ['06', '00', '00', '00']);
+  if (slug === 'oferta-geral') {
+    assert.match(html, /data-offer-deadline="2026-11-30T23:59:00-03:00"/);
+    page.at('2026-11-30T23:58:59-03:00');
+    assert.equal(page.section.hidden, false);
+    assert.deepEqual(page.digits(), ['00', '00', '00', '01']);
+    page.at('2026-11-30T23:59:00-03:00');
+    assert.deepEqual(page.digits(), ['00', '00', '00', '00'], 'zera em 2026-11-30T23:59:00-03:00');
+    assert.equal(page.timer.hidden, false);
+    assert.equal(page.section.hidden, false, 'lote e bônus seguem depois que o contador zera');
+    assert.equal(page.period.textContent, 'Bônus válidos até 2 de dezembro, às 23h59.');
+    page.at('2026-11-30T23:59:01-03:00');
+    assert.deepEqual(page.digits(), ['00', '00', '00', '00']);
+  } else {
+    assert.doesNotMatch(html, /data-offer-deadline=/);
+  }
   page.at('2026-12-03T00:00:00-03:00');
   assert.equal(page.section.hidden, true);
   assert.equal(page.timer.hidden, true);

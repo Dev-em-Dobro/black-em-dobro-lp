@@ -18,6 +18,7 @@
   const timer = block.querySelector('[role="timer"]');
   const fields = ['days', 'hours', 'minutes', 'seconds'].map(unit => block.querySelector(`[data-offer-${unit}]`));
   const dateFormatter = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', day: 'numeric', month: 'long' });
+  const countdownCap = Date.parse(block.dataset.offerDeadline || '');
   let displayedLot;
 
   function update() {
@@ -39,7 +40,8 @@
     }
 
     block.hidden = false;
-    const end = current ? current.end : next?.start;
+    const scheduleEnd = current ? current.end : next?.start;
+    const end = current && Number.isFinite(countdownCap) ? Math.min(current.end, countdownCap) : scheduleEnd;
     const start = current ? current.start : lots.find(lot => lot.number === next?.number - 1)?.end ?? now;
     timer.hidden = !end;
     progress.hidden = !end;
