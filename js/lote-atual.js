@@ -39,7 +39,7 @@
         : '';
     }
 
-    block.hidden = false;
+    block.hidden = !current && !next;
     const scheduleEnd = current ? current.end : next?.start;
     const end = current && Number.isFinite(countdownCap) ? Math.min(current.end, countdownCap) : scheduleEnd;
     const start = current ? current.start : lots.find(lot => lot.number === next?.number - 1)?.end ?? now;
@@ -48,7 +48,7 @@
     timer.setAttribute('aria-label', current ? 'Tempo até o encerramento do lote' : 'Tempo até a abertura do próximo lote');
     status.textContent = current
       ? 'Lote com vagas limitadas!'
-      : next ? `Matrículas ${next.number === 1 ? 'abrem' : 'reabrem'} em ${dateFormatter.format(new Date(next.start))}${next.number === 1 ? ', às 20h' : ''}.` : 'Lote promocional encerrado.';
+      : next ? `Matrículas ${next.number === 1 ? 'abrem' : 'reabrem'} em ${dateFormatter.format(new Date(next.start))}${next.number === 1 ? ', às 20h' : ''}.` : '';
 
     const remaining = end ? Math.max(0, end - now) : 0;
     const seconds = Math.ceil(remaining / 1000);

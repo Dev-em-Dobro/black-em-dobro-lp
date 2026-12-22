@@ -15,7 +15,7 @@ for (const [slug, price, checkout, ribbon] of offers) {
   assert.doesNotMatch(html, /5 de novembro|às 20h|Dia 5|data-countdown|countdown\.js/);
   assert.equal(sections.length, 11, slug);
   assert.match(html, /<section class="v3-section current-lot"[^>]*>/, slug);
-  const lotScript = slug === 'oferta-geral' ? 'countdown-2026-11-30' : 'bonus-novembro-2026';
+  const lotScript = 'sem-aviso-2026-12-22';
   assert.match(html, new RegExp(`<script src="\\/js\\/lote-atual\\.js\\?v=${lotScript}" defer><\\/script>`), slug);
   if (slug === 'oferta-geral') assert.match(html, /data-offer-deadline="2026-11-30T23:59:00-03:00"/);
   else assert.doesNotMatch(html, /data-offer-deadline=/);
