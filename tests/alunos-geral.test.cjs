@@ -20,7 +20,7 @@ assert.equal((html.match(/data-boleto[^>]*>Pagar com boleto parcelado<\/a>\s*<p 
 assert.equal((html.match(/<section\b/g) || []).length, (base.match(/<section\b/g) || []).length);
 assert.match(html, /<p class="offer-ribbon">Condição Exclusiva para alunos por tempo limitado!<\/p>/);
 assert.match(html, /data-offer-period hidden/);
-assert.match(html, /<script src="\/js\/lote-atual\.js\?v=bonus-novembro-2026" defer><\/script>/);
+assert.match(html, /<script src="\/js\/lote-atual\.js\?v=sem-aviso-2026-12-22" defer><\/script>/);
 
 assert.match(html, /<aside class="hz-bar" data-hz-bar data-hz-hide-on="#lista"[^>]* inert>/);
 assert.match(html, /<a class="hz-bar-cta" id="cta-barra-flutuante" href="https:\/\/pay\.hub\.la\/NZKc6aZXwbD4ihw9vvPN" target="_blank" rel="noopener">Quero minha condição de aluno</);

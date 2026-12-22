@@ -118,7 +118,8 @@ for (const slug of ['alunos-bf', 'alunos-dq', 'alunos-geral', 'oferta-geral']) {
   assert.equal(page.section.hidden, true);
   assert.equal(page.timer.hidden, true);
   assert.equal(page.progress.hidden, true);
-  assert.equal(page.status.textContent, 'Lote promocional encerrado.');
+  assert.equal(page.block.hidden, true, 'sem aviso depois do último lote');
+  assert.equal(page.status.textContent, '');
   assert.deepEqual(page.visible(), []);
   assert.deepEqual(page.digits(), ['00', '00', '00', '00']);
   page.at('2026-12-10T12:00:00-03:00');
